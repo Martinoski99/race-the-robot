@@ -66,3 +66,15 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# Visual Studio
+.vs/
+/x64/
+race-the-robot/x64/
+SDL2_gfx/x64/
+
+# SDL2 Bibliotheken im Repo behalten
+!SDL2-2.28.5/lib/x64/*.lib
+!SDL2-2.28.5/lib/x64/*.dll
+!SDL2-2.28.5/lib/x86/*.lib
+!SDL2-2.28.5/lib/x86/*.dll
