@@ -27,4 +27,8 @@ public:
     void set_cell_value (int x, int y, T value){ // set a specific value for the cell
         block_list[y * width + x] = value;
     }
+
+    bool is_inside(int x, int y){ // define allowed range of movement
+        return x >= 0 && x < width && y >= 0 && y < height; 
+    }
 };

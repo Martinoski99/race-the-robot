@@ -39,7 +39,7 @@ struct global_t {
 
 global_t g; // global variable - static 
 
-Vec2<int> player_pos(2, 2); // measured as blocks, not pixels, initial start block
+Vec2<int> player_pos(1, 10); // measured as blocks, not pixels, initial start block
 Grid<int> map(16, 12, 0); // create grid from grid.h class
 
 
@@ -114,6 +114,14 @@ int main(int argc, char ** argv)
 
 	// grid definition
 	map.set_cell_value(11, 5, 1);
+	for (int x = 0; x < map.get_width(); x = x + 1){ // create walls
+		map.set_cell_value(x, 0, 1);
+		map.set_cell_value(x, map.get_height() - 1, 1);
+	}
+	for (int y = 0; y < map.get_height(); y = y + 1){ // create walls
+		map.set_cell_value(0, y, 1);
+		map.set_cell_value(map.get_width() - 1, y, 1);
+	}
 
 	// game loop
 	bool end = false;
@@ -133,27 +141,34 @@ int main(int argc, char ** argv)
 						break;
 				}
 				break;
-			case SDL_KEYDOWN:
+			case SDL_KEYDOWN: {
 				if (event.key.keysym.sym == SDLK_ESCAPE) {
 					end = true;
 				}
+				Vec2<int> target = player_pos; // used to check if movement is allowed
+
 				if (event.key.keysym.sym == SDLK_RIGHT){
 					std::cout << "right" << std::endl;
-					player_pos.x = player_pos.x + 1; // movement of one block
+					target.x = target.x + 1; 
 				}
 				if (event.key.keysym.sym == SDLK_LEFT){
 					std::cout << "left" << std::endl;
-					player_pos.x = player_pos.x - 1;
+					target.x = target.x - 1; 
 				}
 				if (event.key.keysym.sym == SDLK_UP){
 					std::cout << "up" << std::endl;
-					player_pos.y = player_pos.y - 1;
+					target.y = target.y - 1; 
 				}
 				if (event.key.keysym.sym == SDLK_DOWN){
 					std::cout << "down" << std::endl;
-					player_pos.y = player_pos.y + 1;
+					target.y = target.y + 1; 
+				}
+				if (map.is_inside(target.x, target.y) && map.get_cell_value(target.x, target.y) != 1){
+					player_pos = target; // move there if constrainst fulfilled
 				}
 				break;
+			}
+			
 			case SDL_KEYUP:
 				break;
 			}
