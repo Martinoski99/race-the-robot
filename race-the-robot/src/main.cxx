@@ -20,6 +20,9 @@
 
 #include "vec2.h" // inlcude the position vector 
 #include "grid.h"
+#include <fstream> // read from txt file 
+#include <string> 
+#include <stdexcept> // for exceptions
 
 int const WIDTH = 800;
 int const HEIGHT = 600;
@@ -40,6 +43,8 @@ struct global_t {
 global_t g; // global variable - static 
 
 Vec2<int> player_pos(1, 10); // measured as blocks, not pixels, initial start block
+Vec2<int> goal_pos(6, 15); // end goal position
+Vec2<int> start_pos(1,10); // start position
 Grid<int> map(16, 12, 0); // create grid from grid.h class
 
 
@@ -74,8 +79,17 @@ void do_render() {
 		}
 	}
 
+	// Goal Position 
+	SDL_SetRenderDrawColor(g.renderer, 0u, 255u, 0u, SDL_ALPHA_OPAQUE);
+	SDL_Rect goal = {goal_pos.x * block_size, goal_pos.y * block_size, block_size, block_size}; // create 50x50 pixels, in render we think in pixels and not blocks thus multiplication
+	SDL_RenderFillRect(g.renderer, &goal); // render object
 
-	// blue box - test
+	// Start Position 
+	SDL_SetRenderDrawColor(g.renderer, 255u, 0u, 0u, SDL_ALPHA_OPAQUE);
+	SDL_Rect start = {start_pos.x * block_size, start_pos.y * block_size, block_size, block_size}; // create 50x50 pixels, in render we think in pixels and not blocks thus multiplication
+	SDL_RenderFillRect(g.renderer, &start); // render object
+
+	// blue box - player
 	SDL_SetRenderDrawColor(g.renderer, 0u, 0u, 255u, SDL_ALPHA_OPAQUE);
 	SDL_Rect r = {player_pos.x * block_size, player_pos.y * block_size, block_size, block_size}; // create 50x50 pixels, in render we think in pixels and not blocks thus multiplication
 	SDL_RenderFillRect(g.renderer, &r); // render object
@@ -88,6 +102,46 @@ void do_render() {
 void do_update() {
 
 }
+
+void load_map(std::string filename){ // function for the map, load from file
+	std::ifstream file (filename);
+
+	if (file.is_open() == false){
+		throw std::runtime_error("Could not open map file: " + filename);
+		//std::cout << "File not open" << std::endl;
+		//return;
+	}
+
+	std::string line; // line variable
+
+	int y = 0; 
+	while (std::getline(file, line)){
+		for (int x = 0; x < map.get_width(); x = x + 1){
+			if (line[x] == '#'){
+				map.set_cell_value(x,y,1);
+			}
+			else{
+				map.set_cell_value(x,y,0);
+			}
+			if (line[x] == 'S'){
+				player_pos.x = x;
+				player_pos.y = y;
+				start_pos.x = x;
+				start_pos.y = y; 
+			}
+			if (line[x] == 'G'){
+				goal_pos.x = x;
+				goal_pos.y = y;
+			}
+		}
+		y = y+1;
+		std::cout << line << std::endl;
+	}
+}
+
+
+
+
 
 int main(int argc, char ** argv)
 {
@@ -122,7 +176,14 @@ int main(int argc, char ** argv)
 		map.set_cell_value(0, y, 1);
 		map.set_cell_value(map.get_width() - 1, y, 1);
 	}
-
+	// load map
+	try {
+		load_map("maps/level1.txt");
+	}
+	catch (std::runtime_error & e){
+		std::cout << "Error: " << e.what() << std::endl;
+		return 1; 
+	}
 	// game loop
 	bool end = false;
 	while (not end) {
@@ -167,11 +228,12 @@ int main(int argc, char ** argv)
 					player_pos = target; // move there if constrainst fulfilled
 				}
 				break;
-			}
+				}
 			
 			case SDL_KEYUP:
 				break;
 			}
+
 		} else {
 			// Got time out or error
 			char const * e = SDL_GetError();
