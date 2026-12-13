@@ -23,6 +23,7 @@
 #include <fstream> // read from txt file 
 #include <string> 
 #include <stdexcept> // for exceptions
+#include "greedy_planner.h" // greedy planner virtual
 
 int const WIDTH = 800;
 int const HEIGHT = 600;
@@ -51,6 +52,8 @@ Vec2<int> robot_pos(1,10); // initial roboto position
 
 int const ROBOT_STEP_MS = 300;
 Uint32 last_robot_step = 0; 
+
+Planner * planner = NULL; // pointer on planner
 
 
 // rendering 
@@ -102,11 +105,14 @@ void do_update() { // do update each interval
 		last_robot_step = now;
 
 		Vec2<int> robot_target = robot_pos; // copy of current robot position
-		robot_target.x = robot_target.x + 1;
+		//robot_target.x = robot_target.x + 1;
 
 		if (map.is_inside(robot_target.x, robot_target.y) && map.get_cell_value(robot_target.x, robot_target.y) != 1){ // movement constraint also for robot
 				robot_pos = robot_target; // move there if constrainst fulfilled
 		}
+
+		robot_pos = planner -> next_step(map, robot_pos, goal_pos); // go to address
+	
 
 	}
 }
@@ -214,6 +220,9 @@ int main(int argc, char ** argv)
 		std::cout << "Error: " << e.what() << std::endl;
 		return 1; 
 	}
+
+	planner = new GreedyPlanner(); //  create planner with address
+
 	// game loop
 	bool end = false;
 	while (not end) {
@@ -278,7 +287,8 @@ int main(int argc, char ** argv)
 			do_render();
 		}
 	}
-
+	
+	delete planner; 
 	SDL_DestroyRenderer(g.renderer);
 	SDL_DestroyWindow(g.window);
 	SDL_CloseAudio();
