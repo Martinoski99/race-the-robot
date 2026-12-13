@@ -23,6 +23,7 @@
 int const WIDTH = 800;
 int const HEIGHT = 600;
 float const PI = 3.1415927; // TODO: better PI
+int const block_size = 50; // size of one block
 
 struct global_t {
 	SDL_Window * window = NULL;
@@ -37,7 +38,7 @@ struct global_t {
 
 global_t g; // global variable - static 
 
-Vec2<int> player_pos(100, 100);
+Vec2<int> player_pos(2, 2); // measured as blocks, not pixels, initial start block
 
 
 
@@ -59,11 +60,11 @@ void do_render() {
 	SDL_SetRenderDrawColor(g.renderer, 255u, 255u, 255u, SDL_ALPHA_OPAQUE);
 	SDL_RenderClear(g.renderer);
 
-	paint_it_s_work(0, 0, 20); // ox, oy, scale, print "work"
+	// paint_it_s_work(0, 0, 20); // ox, oy, scale, print "work"
 
 	// blue box - test
 	SDL_SetRenderDrawColor(g.renderer, 0u, 0u, 255u, SDL_ALPHA_OPAQUE);
-	SDL_Rect r = { player_pos.x, player_pos.y, 50, 50 }; // create 50x50 pixels from one pixel
+	SDL_Rect r = { player_pos.x * block_size, player_pos.y * block_size, block_size, block_size}; // create 50x50 pixels, in render we think in pixels and not blocks thus multiplication
 	SDL_RenderFillRect(g.renderer, &r); // render object
 	//
 
@@ -120,19 +121,19 @@ int main(int argc, char ** argv)
 				}
 				if (event.key.keysym.sym == SDLK_RIGHT){
 					std::cout << "right" << std::endl;
-					player_pos.x = player_pos.x + 50;
+					player_pos.x = player_pos.x + 1; // movement of one block
 				}
 				if (event.key.keysym.sym == SDLK_LEFT){
 					std::cout << "left" << std::endl;
-					player_pos.x = player_pos.x - 50;
+					player_pos.x = player_pos.x - 1;
 				}
 				if (event.key.keysym.sym == SDLK_UP){
 					std::cout << "up" << std::endl;
-					player_pos.y = player_pos.y - 50;
+					player_pos.y = player_pos.y - 1;
 				}
 				if (event.key.keysym.sym == SDLK_DOWN){
 					std::cout << "down" << std::endl;
-					player_pos.y = player_pos.y + 50;
+					player_pos.y = player_pos.y + 1;
 				}
 				break;
 			case SDL_KEYUP:
