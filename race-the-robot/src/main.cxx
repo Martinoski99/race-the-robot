@@ -47,19 +47,11 @@ Vec2<int> goal_pos(6, 15); // end goal position
 Vec2<int> start_pos(1,10); // start position
 Grid<int> map(16, 12, 0); // create grid from grid.h class
 
+Vec2<int> robot_pos(1,10); // initial roboto position
 
+int const ROBOT_STEP_MS = 300;
+Uint32 last_robot_step = 0; 
 
-void paint_it_s_work(int ox, int oy, int scale = 20) {
-	SDL_SetRenderDrawColor(g.renderer, 0u, 0u, 0u, SDL_ALPHA_OPAQUE);
-	for (int j = 0; j < px::height; ++j) { // runs always and r adress dynamicall adjusted
-		for (int i = 0; i < px::width; ++i) {
-			if (px::header_data[j*px::width+i] == 0) {
-				SDL_Rect r = { i*scale+ox, j*scale+oy, 20, 20 }; // create 20x20 pixels from one pixel
-				SDL_RenderFillRect(g.renderer, &r); // render resized window, adress of r with the resize info
-			}
-		}
-	}
-}
 
 // rendering 
 void do_render() {
@@ -94,13 +86,29 @@ void do_render() {
 	SDL_Rect r = {player_pos.x * block_size, player_pos.y * block_size, block_size, block_size}; // create 50x50 pixels, in render we think in pixels and not blocks thus multiplication
 	SDL_RenderFillRect(g.renderer, &r); // render object
 
+	// orange box - robot
+	SDL_SetRenderDrawColor(g.renderer, 200u, 100u, 0u, SDL_ALPHA_OPAQUE);
+	SDL_Rect robot = {robot_pos.x * block_size, robot_pos.y * block_size, block_size, block_size}; // create 50x50 pixels, in render we think in pixels and not blocks thus multiplication
+	SDL_RenderFillRect(g.renderer, &robot); // render object
+
 
 
 	SDL_RenderPresent(g.renderer);
 }
 
-void do_update() {
+void do_update() { // do update each interval
+	Uint32 now = SDL_GetTicks();
+	if (now - last_robot_step >= ROBOT_STEP_MS){
+		last_robot_step = now;
 
+		Vec2<int> robot_target = robot_pos; // copy of current robot position
+		robot_target.x = robot_target.x + 1;
+
+		if (map.is_inside(robot_target.x, robot_target.y) && map.get_cell_value(robot_target.x, robot_target.y) != 1){ // movement constraint also for robot
+				robot_pos = robot_target; // move there if constrainst fulfilled
+		}
+
+	}
 }
 
 void load_map(std::string filename){ // function for the map, load from file
@@ -111,11 +119,20 @@ void load_map(std::string filename){ // function for the map, load from file
 		//std::cout << "File not open" << std::endl;
 		//return;
 	}
-
 	std::string line; // line variable
+
+	bool found_start = false; // in case start is not given
+	bool found_goal = false;
 
 	int y = 0; 
 	while (std::getline(file, line)){
+		if (y == map.get_height()){ // in case input has wrong height
+			throw std::runtime_error("Too many lines");
+		}
+		if (line.size() != map.get_width()){ // in case input has wrong length
+			throw std::runtime_error("Line has wrong length");
+		}
+
 		for (int x = 0; x < map.get_width(); x = x + 1){
 			if (line[x] == '#'){
 				map.set_cell_value(x,y,1);
@@ -124,18 +141,31 @@ void load_map(std::string filename){ // function for the map, load from file
 				map.set_cell_value(x,y,0);
 			}
 			if (line[x] == 'S'){
+				found_start = true;
 				player_pos.x = x;
 				player_pos.y = y;
 				start_pos.x = x;
 				start_pos.y = y; 
+				robot_pos.x = x; // added initial robot position also at S
+				robot_pos.y = y;
 			}
 			if (line[x] == 'G'){
+				found_goal = true;
 				goal_pos.x = x;
 				goal_pos.y = y;
 			}
 		}
 		y = y+1;
 		std::cout << line << std::endl;
+	}
+	if (y != map.get_height()){
+		throw std::runtime_error("The height of the input map does not correspond to grid");
+	}
+	if (found_start != true){
+		throw std::runtime_error("Start not available in .txt map");
+	}
+	if (found_goal != true){
+		throw std::runtime_error("Goal not available in .txt map");
 	}
 }
 
