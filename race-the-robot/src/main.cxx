@@ -18,6 +18,8 @@
 #include <vector>
 #include <cmath>
 
+#include "vec2.h" // inlcude the position vector 
+
 int const WIDTH = 800;
 int const HEIGHT = 600;
 float const PI = 3.1415927; // TODO: better PI
@@ -33,25 +35,37 @@ struct global_t {
 
 };
 
-global_t g;
+global_t g; // global variable - static 
+
+Vec2<int> player_pos(100, 100);
+
+
+
 
 void paint_it_s_work(int ox, int oy, int scale = 20) {
 	SDL_SetRenderDrawColor(g.renderer, 0u, 0u, 0u, SDL_ALPHA_OPAQUE);
-	for (int j = 0; j < px::height; ++j) {
+	for (int j = 0; j < px::height; ++j) { // runs always and r adress dynamicall adjusted
 		for (int i = 0; i < px::width; ++i) {
 			if (px::header_data[j*px::width+i] == 0) {
-				SDL_Rect r = { i*scale+ox, j*scale+oy, 20, 20 };
-				SDL_RenderFillRect(g.renderer, &r);
+				SDL_Rect r = { i*scale+ox, j*scale+oy, 20, 20 }; // create 20x20 pixels from one pixel
+				SDL_RenderFillRect(g.renderer, &r); // render resized window, adress of r with the resize info
 			}
 		}
 	}
 }
 
+// rendering 
 void do_render() {
 	SDL_SetRenderDrawColor(g.renderer, 255u, 255u, 255u, SDL_ALPHA_OPAQUE);
 	SDL_RenderClear(g.renderer);
 
-	paint_it_s_work(0, 0, 20);
+	paint_it_s_work(0, 0, 20); // ox, oy, scale, print "work"
+
+	// blue box - test
+	SDL_SetRenderDrawColor(g.renderer, 0u, 0u, 255u, SDL_ALPHA_OPAQUE);
+	SDL_Rect r = { player_pos.x, player_pos.y, 50, 50 }; // create 50x50 pixels from one pixel
+	SDL_RenderFillRect(g.renderer, &r); // render object
+	//
 
 	SDL_RenderPresent(g.renderer);
 }
@@ -70,7 +84,7 @@ int main(int argc, char ** argv)
 		return 1;
 	}
 
-	g.window = SDL_CreateWindow("Ant War",
+	g.window = SDL_CreateWindow("Robo Race",
 			SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
 			WIDTH, HEIGHT, SDL_WINDOW_SHOWN);
 	if (not g.window) {
@@ -103,6 +117,22 @@ int main(int argc, char ** argv)
 			case SDL_KEYDOWN:
 				if (event.key.keysym.sym == SDLK_ESCAPE) {
 					end = true;
+				}
+				if (event.key.keysym.sym == SDLK_RIGHT){
+					std::cout << "right" << std::endl;
+					player_pos.x = player_pos.x + 50;
+				}
+				if (event.key.keysym.sym == SDLK_LEFT){
+					std::cout << "left" << std::endl;
+					player_pos.x = player_pos.x - 50;
+				}
+				if (event.key.keysym.sym == SDLK_UP){
+					std::cout << "up" << std::endl;
+					player_pos.y = player_pos.y - 50;
+				}
+				if (event.key.keysym.sym == SDLK_DOWN){
+					std::cout << "down" << std::endl;
+					player_pos.y = player_pos.y + 50;
 				}
 				break;
 			case SDL_KEYUP:
