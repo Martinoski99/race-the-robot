@@ -19,6 +19,7 @@
 #include <cmath>
 
 #include "vec2.h" // inlcude the position vector 
+#include "grid.h"
 
 int const WIDTH = 800;
 int const HEIGHT = 600;
@@ -39,7 +40,7 @@ struct global_t {
 global_t g; // global variable - static 
 
 Vec2<int> player_pos(2, 2); // measured as blocks, not pixels, initial start block
-
+Grid<int> map(16, 12, 0); // create grid from grid.h class
 
 
 
@@ -62,11 +63,24 @@ void do_render() {
 
 	// paint_it_s_work(0, 0, 20); // ox, oy, scale, print "work"
 
+	// render map 
+	for (int y = 0; y < map.get_height(); y = y + 1){ // used variable get_height instead of fixed grid value 12 in case it changes
+		for (int x = 0; x < map.get_width(); x = x + 1){ // variable instead of value 16 of grid
+			if (map.get_cell_value(x, y) == 1) {
+				SDL_SetRenderDrawColor(g.renderer, 0u, 0u, 0u, SDL_ALPHA_OPAQUE);
+				SDL_Rect wall = {x * block_size, y * block_size, block_size, block_size}; // create 50x50 pixels, in render we think in pixels and not blocks thus multiplication
+				SDL_RenderFillRect(g.renderer, &wall); // render object
+			}
+		}
+	}
+
+
 	// blue box - test
 	SDL_SetRenderDrawColor(g.renderer, 0u, 0u, 255u, SDL_ALPHA_OPAQUE);
-	SDL_Rect r = { player_pos.x * block_size, player_pos.y * block_size, block_size, block_size}; // create 50x50 pixels, in render we think in pixels and not blocks thus multiplication
+	SDL_Rect r = {player_pos.x * block_size, player_pos.y * block_size, block_size, block_size}; // create 50x50 pixels, in render we think in pixels and not blocks thus multiplication
 	SDL_RenderFillRect(g.renderer, &r); // render object
-	//
+
+
 
 	SDL_RenderPresent(g.renderer);
 }
@@ -98,6 +112,10 @@ int main(int argc, char ** argv)
 		return 1;
 	}
 
+	// grid definition
+	map.set_cell_value(11, 5, 1);
+
+	// game loop
 	bool end = false;
 	while (not end) {
 		SDL_Event event;
