@@ -24,6 +24,7 @@
 #include <string> 
 #include <stdexcept> // for exceptions
 #include "greedy_planner.h" // greedy planner virtual
+#include "bfs_planner.h" // bfs path planner virtual
 
 int const WIDTH = 800;
 int const HEIGHT = 600;
@@ -50,7 +51,7 @@ Grid<int> map(16, 12, 0); // create grid from grid.h class
 
 Vec2<int> robot_pos(1,10); // initial roboto position
 
-int const ROBOT_STEP_MS = 300;
+int const ROBOT_STEP_MS = 200; // delay in robot
 Uint32 last_robot_step = 0; 
 
 Planner * planner = NULL; // pointer on planner
@@ -107,9 +108,7 @@ void do_update() { // do update each interval
 		Vec2<int> robot_target = robot_pos; // copy of current robot position
 		//robot_target.x = robot_target.x + 1;
 
-		if (map.is_inside(robot_target.x, robot_target.y) && map.get_cell_value(robot_target.x, robot_target.y) != 1){ // movement constraint also for robot
-				robot_pos = robot_target; // move there if constrainst fulfilled
-		}
+
 
 		robot_pos = planner -> next_step(map, robot_pos, goal_pos); // go to address
 	
@@ -221,7 +220,8 @@ int main(int argc, char ** argv)
 		return 1; 
 	}
 
-	planner = new GreedyPlanner(); //  create planner with address
+	//planner = new GreedyPlanner(map.get_width(), map.get_height()); //  create planner with address
+	planner = new BFSPlanner(); // create planner with address
 
 	// game loop
 	bool end = false;
