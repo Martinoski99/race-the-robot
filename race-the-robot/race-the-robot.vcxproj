@@ -142,7 +142,11 @@
     <ClCompile Include="src\main.cxx" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\it_s_work.h" />
+    <ClInclude Include="src\vec2.h" />
+    <ClInclude Include="src\grid.h" />
+    <ClInclude Include="src\planner.h" />
+    <ClInclude Include="src\greedy_planner.h" />
+    <ClInclude Include="src\bfs_planner.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
